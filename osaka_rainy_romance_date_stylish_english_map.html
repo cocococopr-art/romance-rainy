@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Osaka Rainy Romance Date Map</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+:root {
+  --blue:#60a5fa;
+  --cyan:#22d3ee;
+  --violet:#a78bfa;
+  --rose:#fb7185;
+  --gold:#f59e0b;
+  --panel:rgba(255,255,255,.94);
+  --line:rgba(255,255,255,.18);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;
+  color:white;
+  background:
+    radial-gradient(circle at 8% 8%,rgba(96,165,250,.28),transparent 30%),
+    radial-gradient(circle at 88% 10%,rgba(167,139,250,.24),transparent 32%),
+    radial-gradient(circle at 74% 92%,rgba(251,113,133,.16),transparent 28%),
+    linear-gradient(135deg,#08111f,#171827 52%,#1a1430);
+}
+.hero{
+  padding:24px 18px 16px;
+  border-bottom:1px solid var(--line);
+}
+.eyebrow{
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:rgba(255,255,255,.64);
+  font-size:11px;
+  margin-bottom:8px;
+}
+h1{
+  margin:0;
+  font-size:clamp(26px,6vw,46px);
+  line-height:1.05;
+  font-weight:880;
+}
+.lead{
+  margin:10px 0 16px;
+  max-width:880px;
+  color:rgba(255,255,255,.78);
+  line-height:1.55;
+  font-size:14px;
+}
+.toolbar{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+button{
+  border:1px solid rgba(255,255,255,.28);
+  color:white;
+  background:rgba(255,255,255,.09);
+  padding:10px 13px;
+  border-radius:999px;
+  font-weight:800;
+  font-size:13px;
+  cursor:pointer;
+  backdrop-filter:blur(12px);
+}
+button.active{
+  background:white;
+  color:#111827;
+  border-color:white;
+}
+.layout{
+  display:grid;
+  grid-template-columns:minmax(0,1.45fr) minmax(330px,.75fr);
+  gap:14px;
+  padding:14px;
+}
+#map{
+  min-height:68vh;
+  height:calc(100vh - 205px);
+  border-radius:24px;
+  overflow:hidden;
+  border:1px solid var(--line);
+  box-shadow:0 24px 70px rgba(0,0,0,.38);
+}
+.side{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  max-height:calc(100vh - 205px);
+  overflow:auto;
+  padding-right:2px;
+}
+.recommend{
+  background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.08));
+  border:1px solid var(--line);
+  border-radius:24px;
+  padding:16px;
+  backdrop-filter:blur(20px);
+}
+.recommend h2{
+  margin:0 0 6px;
+  font-size:17px;
+}
+.recommend .meta{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin:9px 0 10px;
+}
+.pill{
+  background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.16);
+  padding:7px 9px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:800;
+}
+.recommend p{
+  margin:0;
+  color:rgba(255,255,255,.76);
+  font-size:13px;
+  line-height:1.55;
+}
+.route{
+  margin-top:10px;
+  display:grid;
+  gap:8px;
+}
+.route div{
+  background:rgba(255,255,255,.09);
+  border:1px solid rgba(255,255,255,.13);
+  border-radius:14px;
+  padding:9px 10px;
+  font-size:13px;
+  line-height:1.45;
+}
+.cards{
+  display:grid;
+  gap:10px;
+}
+.card{
+  background:var(--panel);
+  color:#111827;
+  border-radius:20px;
+  padding:14px;
+  box-shadow:0 12px 32px rgba(0,0,0,.18);
+  border:1px solid rgba(255,255,255,.2);
+}
+.topline{
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  align-items:flex-start;
+}
+.card h3{
+  margin:0;
+  font-size:16px;
+}
+.tag{
+  flex:0 0 auto;
+  font-size:11px;
+  font-weight:850;
+  padding:5px 8px;
+  border-radius:999px;
+  color:white;
+  background:linear-gradient(135deg,#60a5fa,#a78bfa);
+}
+.desc{
+  margin:8px 0 10px;
+  color:#374151;
+  line-height:1.5;
+  font-size:13px;
+}
+.mini{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+  margin-bottom:10px;
+}
+.mini div{
+  background:#f3f4f6;
+  padding:8px;
+  border-radius:12px;
+  font-size:12px;
+  color:#374151;
+}
+.mini b{
+  display:block;
+  color:#111827;
+  margin-bottom:2px;
+  font-size:11px;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+}
+.tip{
+  font-size:12.5px;
+  line-height:1.5;
+  color:#4b5563;
+  border-left:3px solid #c4b5fd;
+  padding-left:9px;
+  margin-bottom:10px;
+}
+.card a{
+  display:inline-flex;
+  text-decoration:none;
+  color:#111827;
+  background:#eef2ff;
+  padding:8px 10px;
+  border-radius:999px;
+  font-weight:850;
+  font-size:12px;
+}
+.leaflet-popup-content-wrapper{border-radius:18px}
+.popup-title{font-weight:850;font-size:15px}
+.popup-meta{color:#4b5563;line-height:1.5;margin-top:6px}
+.popup-link{display:inline-block;margin-top:8px;color:#4338ca;font-weight:750}
+@media(max-width:880px){
+  .layout{grid-template-columns:1fr;padding:10px}
+  #map{height:58vh;min-height:440px;border-radius:20px}
+  .side{max-height:none;overflow:visible}
+  .hero{padding:18px 14px 12px}
+}
+</style>
+</head>
+<body>
+<section class="hero">
+  <div class="eyebrow">Osaka Rainy Romance Date Map</div>
+  <h1>Romantic Date Routes<br>for Rainy Days</h1>
+  <p class="lead">A stylish English map for romantic rainy-day dates in Osaka. Switch between aquarium calm, onsen-style relaxation, indoor shopping dates, planetarium moments, stylish urban time, and old-Japan evening atmosphere.</p>
+  <div class="toolbar" id="toolbar">
+    <button class="active" data-plan="all">All Plans</button>
+    <button data-plan="plan1">Aquarium</button>
+    <button data-plan="plan2">Onsen Resort</button>
+    <button data-plan="plan3">Namba Parks</button>
+    <button data-plan="plan4">Planetarium</button>
+    <button data-plan="plan5">Grand Front</button>
+    <button data-plan="plan6">Hozenji Yokocho</button>
+  </div>
+</section>
+<main class="layout">
+  <div id="map"></div>
+  <aside class="side">
+    <section class="recommend">
+      <h2 id="recTitle">All Rainy Romance Date Plans</h2>
+      <div class="meta">
+        <span class="pill" id="recTime">6 plans</span>
+        <span class="pill" id="recBudget">Choose by mood</span>
+      </div>
+      <p id="recText">Use the full map to compare romantic rainy-day moods: Kaiyukan for a soothing aquarium date, Solaniwa Onsen for a non-daily resort feel, Namba Parks for casual comfort, the Science Museum for a quiet planetarium date, Grand Front for stylish flexibility, and Hozenji Yokocho for classic Japanese atmosphere.</p>
+      <div class="route" id="routeBox"></div>
+    </section>
+    <section class="cards" id="cards"></section>
+  </aside>
+</main>
+<script>
+const plans = [{"id": "plan1", "title": "Rainy Romance Plan 1", "subtitle": "Kaiyukan Aquarium", "total_time": "Approx. 3–4 hours", "total_budget": "Approx. ¥2,700–¥3,200 per person", "mood": "Dreamy, quiet, soothing, immersive", "how": "This is one of the best rainy-day date options in Osaka. Move slowly through the aquarium, enjoy the calming atmosphere, and let the date feel unhurried and intimate.", "spots": [{"name": "Kaiyukan Aquarium", "lat": 34.654518, "lng": 135.428973, "vibe": "A dreamy aquarium date with a calm and healing atmosphere, perfect for a quiet romantic day indoors.", "time": "Approx. 3–4 hours", "budget": "Approx. ¥2,700–¥3,200 per person", "tip": "Do not rush. The best part is walking slowly together and enjoying the changing mood of each zone.", "google": "Kaiyukan Aquarium Osaka"}]}, {"id": "plan2", "title": "Rainy Romance Plan 2", "subtitle": "Solaniwa Onsen OSAKA BAY TOWER", "total_time": "Approx. 4–6 hours", "total_budget": "Approx. ¥2,500–¥4,500 per person", "mood": "Japanese resort, non-daily, relaxing, intimate", "how": "Spend a slow indoor date in a Japanese-style resort atmosphere. Wearing yukata and staying for several hours makes the experience feel special and different from an ordinary city date.", "spots": [{"name": "Solaniwa Onsen OSAKA BAY TOWER", "lat": 34.669959, "lng": 135.462336, "vibe": "A Japanese-style resort date where you can spend time in yukata and enjoy an unusual, relaxing atmosphere.", "time": "Approx. 4–6 hours", "budget": "Approx. ¥2,500–¥4,500 per person", "tip": "Leave enough time for the date. This works best when you stay long enough to truly relax rather than treating it as a quick stop.", "google": "Solaniwa Onsen OSAKA BAY TOWER Osaka"}]}, {"id": "plan3", "title": "Rainy Romance Plan 3", "subtitle": "Namba Parks", "total_time": "Approx. 2–4 hours", "total_budget": "Free–Approx. ¥5,000 per person", "mood": "Casual, stylish, shopping, café date", "how": "Use Namba Parks as an easy rainy-day date base. Combine shopping, a café, and a relaxed walk around the complex for a simple but comfortable date.", "spots": [{"name": "Namba Parks", "lat": 34.662489, "lng": 135.501187, "vibe": "A relaxed date spot where you can enjoy shopping, cafés, and a comfortable indoor atmosphere.", "time": "Approx. 2–4 hours", "budget": "Free–Approx. ¥5,000 per person", "tip": "Good for a casual date. Let the day stay flexible instead of planning too tightly.", "google": "Namba Parks Osaka"}]}, {"id": "plan4", "title": "Rainy Romance Plan 4", "subtitle": "Osaka Science Museum & Planetarium", "total_time": "Approx. 2–3 hours", "total_budget": "Approx. ¥600–¥1,000 per person", "mood": "Quiet, starry, intellectual, calm", "how": "A quieter and more unique rainy-day date. The planetarium adds a romantic atmosphere, while the museum makes the experience feel thoughtful and relaxed.", "spots": [{"name": "Osaka Science Museum", "lat": 34.691463, "lng": 135.489992, "vibe": "A calm and thoughtful date spot where you can enjoy science exhibits and a planetarium under a star-filled ceiling.", "time": "Approx. 2–3 hours", "budget": "Approx. ¥600–¥1,000 per person", "tip": "Check the planetarium schedule in advance and build the date around the show time.", "google": "Osaka Science Museum planetarium"}]}, {"id": "plan5", "title": "Rainy Romance Plan 5", "subtitle": "Grand Front Osaka", "total_time": "Approx. 2–5 hours", "total_budget": "Approx. ¥2,000–¥8,000 per person", "mood": "Stylish, urban, food-and-shopping, flexible", "how": "This is a versatile rainy-day date option. Choose between restaurants, cafés, shopping, or just spending time together in a comfortable urban setting.", "spots": [{"name": "Grand Front Osaka", "lat": 34.705513, "lng": 135.495722, "vibe": "A stylish urban date spot with restaurants, cafés, shopping, and a comfortable modern atmosphere.", "time": "Approx. 2–5 hours", "budget": "Approx. ¥2,000–¥8,000 per person", "tip": "Best when you want flexibility. Decide together on the mood of the date after arriving.", "google": "Grand Front Osaka"}]}, {"id": "plan6", "title": "Rainy Romance Plan 6", "subtitle": "Hozenji Yokocho", "total_time": "Approx. 1.5–2.5 hours", "total_budget": "Approx. ¥3,000–¥10,000 per person", "mood": "Stone-paved alley, Japanese charm, adult date, atmospheric", "how": "This is a beautiful option for a more mature date. The stone streets and traditional mood feel especially romantic in light rain or after rain, especially when combined with dinner.", "spots": [{"name": "Hozenji Yokocho", "lat": 34.667012, "lng": 135.502574, "vibe": "A romantic lane of stone-paved streets and traditional Japanese atmosphere, ideal for an adult-style date.", "time": "Approx. 1.5–2.5 hours", "budget": "Approx. ¥3,000–¥10,000 per person including a meal", "tip": "Visit in the evening if possible. The mood becomes much stronger with warm lights and a meal nearby.", "google": "Hozenji Yokocho Osaka"}]}];
+const allSpots = [{"name": "Kaiyukan Aquarium", "lat": 34.654518, "lng": 135.428973, "vibe": "A dreamy aquarium date with a calm and healing atmosphere, perfect for a quiet romantic day indoors.", "time": "Approx. 3–4 hours", "budget": "Approx. ¥2,700–¥3,200 per person", "tip": "Do not rush. The best part is walking slowly together and enjoying the changing mood of each zone.", "google": "Kaiyukan Aquarium Osaka", "plans": ["plan1"]}, {"name": "Solaniwa Onsen OSAKA BAY TOWER", "lat": 34.669959, "lng": 135.462336, "vibe": "A Japanese-style resort date where you can spend time in yukata and enjoy an unusual, relaxing atmosphere.", "time": "Approx. 4–6 hours", "budget": "Approx. ¥2,500–¥4,500 per person", "tip": "Leave enough time for the date. This works best when you stay long enough to truly relax rather than treating it as a quick stop.", "google": "Solaniwa Onsen OSAKA BAY TOWER Osaka", "plans": ["plan2"]}, {"name": "Namba Parks", "lat": 34.662489, "lng": 135.501187, "vibe": "A relaxed date spot where you can enjoy shopping, cafés, and a comfortable indoor atmosphere.", "time": "Approx. 2–4 hours", "budget": "Free–Approx. ¥5,000 per person", "tip": "Good for a casual date. Let the day stay flexible instead of planning too tightly.", "google": "Namba Parks Osaka", "plans": ["plan3"]}, {"name": "Osaka Science Museum", "lat": 34.691463, "lng": 135.489992, "vibe": "A calm and thoughtful date spot where you can enjoy science exhibits and a planetarium under a star-filled ceiling.", "time": "Approx. 2–3 hours", "budget": "Approx. ¥600–¥1,000 per person", "tip": "Check the planetarium schedule in advance and build the date around the show time.", "google": "Osaka Science Museum planetarium", "plans": ["plan4"]}, {"name": "Grand Front Osaka", "lat": 34.705513, "lng": 135.495722, "vibe": "A stylish urban date spot with restaurants, cafés, shopping, and a comfortable modern atmosphere.", "time": "Approx. 2–5 hours", "budget": "Approx. ¥2,000–¥8,000 per person", "tip": "Best when you want flexibility. Decide together on the mood of the date after arriving.", "google": "Grand Front Osaka", "plans": ["plan5"]}, {"name": "Hozenji Yokocho", "lat": 34.667012, "lng": 135.502574, "vibe": "A romantic lane of stone-paved streets and traditional Japanese atmosphere, ideal for an adult-style date.", "time": "Approx. 1.5–2.5 hours", "budget": "Approx. ¥3,000–¥10,000 per person including a meal", "tip": "Visit in the evening if possible. The mood becomes much stronger with warm lights and a meal nearby.", "google": "Hozenji Yokocho Osaka", "plans": ["plan6"]}];
+let currentPlan = "all";
+let markers = [];
+const colors = {
+  plan1:"#60a5fa",
+  plan2:"#a78bfa",
+  plan3:"#34d399",
+  plan4:"#f59e0b",
+  plan5:"#22d3ee",
+  plan6:"#fb7185",
+  all:"#ffffff"
+};
+const map = L.map('map', {scrollWheelZoom:true});
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom:19,
+  attribution:'&copy; OpenStreetMap contributors'
+}).addTo(map);
+
+function selectedPlanObj() {
+  return plans.find(p => p.id === currentPlan);
+}
+function visibleSpots() {
+  if (currentPlan === "all") return allSpots;
+  const p = selectedPlanObj();
+  return p ? p.spots.map(s => { return {...s, plans:[p.id]} }) : allSpots;
+}
+function colorFor(s) {
+  if (currentPlan !== "all") return colors[currentPlan];
+  return colors[s.plans?.[0]] || "#60a5fa";
+}
+function iconFor(s, index) {
+  const color = colorFor(s);
+  return L.divIcon({
+    className:'',
+    html:`<div style="
+      width:28px;height:28px;border-radius:50%;
+      background:${color};
+      color:#111827;
+      border:3px solid white;
+      display:flex;align-items:center;justify-content:center;
+      font-size:12px;font-weight:900;
+      box-shadow:0 4px 16px rgba(0,0,0,.45);
+    ">${index+1}</div>`,
+    iconSize:[28,28],
+    iconAnchor:[14,14]
+  });
+}
+function renderMap() {
+  markers.forEach(m => map.removeLayer(m));
+  markers = [];
+  const bounds = [];
+  visibleSpots().forEach((s, i) => {
+    bounds.push([s.lat, s.lng]);
+    const google = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.google)}`;
+    const marker = L.marker([s.lat, s.lng], {icon: iconFor(s, i)})
+      .addTo(map)
+      .bindPopup(`
+        <div class="popup-title">${s.name}</div>
+        <div class="popup-meta">
+          ${s.vibe}<br><br>
+          Time: ${s.time}<br>
+          Budget: ${s.budget}<br>
+          <span style="display:block;margin-top:6px;"><b>Date tip:</b> ${s.tip}</span>
+        </div>
+        <a class="popup-link" href="${google}" target="_blank">Open in Google Maps</a>
+      `);
+    markers.push(marker);
+  });
+  if (bounds.length) map.fitBounds(bounds, {padding:[36,36]});
+}
+function renderCards() {
+  const cards = document.getElementById("cards");
+  cards.innerHTML = "";
+  visibleSpots().forEach((s, i) => {
+    const google = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(s.google)}`;
+    const card = document.createElement("article");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="topline">
+        <h3>${i+1}. ${s.name}</h3>
+        <span class="tag">Romance Spot</span>
+      </div>
+      <p class="desc">${s.vibe}</p>
+      <div class="mini">
+        <div><b>Time</b>${s.time}</div>
+        <div><b>Budget</b>${s.budget}</div>
+      </div>
+      <div class="tip"><b>How to enjoy:</b> ${s.tip}</div>
+      <a href="${google}" target="_blank">Open in Google Maps</a>
+    `;
+    cards.appendChild(card);
+  });
+}
+function renderRecommendation() {
+  const title = document.getElementById("recTitle");
+  const time = document.getElementById("recTime");
+  const budget = document.getElementById("recBudget");
+  const text = document.getElementById("recText");
+  const routeBox = document.getElementById("routeBox");
+  routeBox.innerHTML = "";
+
+  if (currentPlan === "all") {
+    title.textContent = "All Rainy Romance Date Plans";
+    time.textContent = "6 plans";
+    budget.textContent = "Choose by mood";
+    text.textContent = "Use the full map to compare romantic rainy-day moods: Kaiyukan for a soothing aquarium date, Solaniwa Onsen for a non-daily resort feel, Namba Parks for casual comfort, the Science Museum for a quiet planetarium date, Grand Front for stylish flexibility, and Hozenji Yokocho for classic Japanese atmosphere.";
+    plans.forEach(p => {
+      const div = document.createElement("div");
+      div.textContent = `${p.title}: ${p.subtitle} / ${p.total_time} / ${p.total_budget}`;
+      routeBox.appendChild(div);
+    });
+  } else {
+    const p = selectedPlanObj();
+    title.textContent = `${p.title}: ${p.subtitle}`;
+    time.textContent = p.total_time;
+    budget.textContent = p.total_budget;
+    text.textContent = `${p.mood}. ${p.how}`;
+    p.spots.forEach((s, i) => {
+      const div = document.createElement("div");
+      div.textContent = `${i+1}. ${s.name} → ${s.time} / ${s.budget}`;
+      routeBox.appendChild(div);
+    });
+  }
+}
+function renderAll() {
+  renderMap();
+  renderCards();
+  renderRecommendation();
+}
+document.querySelectorAll("button[data-plan]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("button[data-plan]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentPlan = btn.dataset.plan;
+    renderAll();
+  });
+});
+renderAll();
+</script>
+</body>
+</html>
